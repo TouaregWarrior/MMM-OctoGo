@@ -77,12 +77,12 @@ The following config.js properties can be configured.
 | 'cheapStartTime' | ' "00:30"' | Cheap Electric rate start time |
 | 'cheapEndTime' | ' "05:30"' |  Cheap Electric rate end time  |
 | 'cheapElecRate' | ' 0.0850' | Cost per kWh in pounds |
-| 'elecMedium' | '10' | kWh values over this amount will be displayed in Orange |
-| 'elecHigh' | '20' | kWh values over this amount will be displayed in Red |
+| 'elecMedium' | '1.00' | Amount in £ and pence over this amount will be displayed in Orange |
+| 'elecHigh' | '2.00' | Amount in £ and pence over this amount will be displayed in Red |
 | 'elecCostKWH' | '0.1372' | cost per kWh in pounds, or zero to hide display |
 | 'elecCostSC' | '0.25' | daily standing charge in pounds |
-| 'gasMedium' | '5' | kWh values over this amount will be displayed in Orange |
-| 'gasHigh' | '6' | kWh values over this amount will be displayed in Red |
+| 'gasMedium' | '1.00' | Amount in £ and pence over this amount will be displayed in Orange |
+| 'gasHigh' | '2.00' | Amount in £ and pence over this amount will be displayed in Red |
 | 'gasCostKWH' | '0.0331' | cost per kWh in pounds, or zero to hide display |
 | 'gasCostSC' | '0.168' | daily standing charge in pounds |
 | 'decimalPlaces' | '1' | round all kWh values to this number of decimal places |
