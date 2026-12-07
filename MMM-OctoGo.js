@@ -14,16 +14,16 @@ Module.register("MMM-OctoGo", {
 		api_key: "",
 		updateInterval: 60000 * 60,
 		displayDays: 7,
-		elecMedium: 10,
-		elecHigh: 20,
+		elecMedium: 1.50,
+		elecHigh: 3.00,
 		elecCostKWH: 0.2698,
 		elecCostSC: 0.5492,
-		elecExpMedium: 5,
-		elecExpHigh: 10,
+		elecExpMedium: 0.50,
+		elecExpHigh: 1.00,
 		elecExpCostKWH: 0.15,
 		elecExpCostSC: 0,
-		gasMedium: 0.5,
-		gasHigh: 1,
+		gasMedium: 1.50,
+		gasHigh: 3.00,
 		gasCostKWH: 0.0608,
 		gasCostSC: 0.2949,
 		cheapStartTime: "00:30",
@@ -33,235 +33,81 @@ Module.register("MMM-OctoGo", {
 		showUpdateTime: true,
 		retryDelay: 5000,
 		animationSpeed: 2000,
-		vatRate: 0.05
+		vatRate: 0.05,
+		gasConsumptionUnit: "m3",
+		gasCalorificValue: 39.2
 	},
 
-	start: function () {
-		this.elecLoaded = false;
-		this.elecExpLoaded = false;
-		this.gasLoaded = false;
-		this.initialDomRendered = false;
-
-		this.getElecData(2);
-		this.getElecExpData(2);
-		this.getGasData(2);
-
-		setInterval(() => {
-			this.getElecData(2);
-			this.getElecExpData(2);
-			this.getGasData(2);
-			this.updateDom(this.config.animationSpeed);
-		}, this.config.updateInterval);
-	},
-
-	checkIfAllLoaded() {
-		if (this.elecLoaded && this.elecExpLoaded && this.gasLoaded && !this.initialDomRendered) {
-			this.initialDomRendered = true;
-			this.updateDom(this.config.animationSpeed);
-		}
-	},
-
-	getElecData: function (retries) {
-		const self = this;
-		const hash = btoa(this.config.api_key + ":");
-
-		if (!this.config.elecApiUrl) return;
-
-		const today = new Date();
-		const fromDate = new Date(today);
-		fromDate.setDate(fromDate.getDate() - this.config.displayDays + 1);
-
-		const period_from = fromDate.toISOString().split("T")[0];
-		const period_to = today.toISOString().split("T")[0];
-
-		let fullUrl = `${this.config.elecApiUrl}?period_from=${period_from}&period_to=${period_to}`;
-		let allResults = [];
-
-		function fetchPage(url, attempt = retries) {
-			const request = new XMLHttpRequest();
-			request.open("GET", url, true);
-			request.setRequestHeader("Authorization", "Basic " + hash);
-			request.onreadystatechange = function () {
-				if (this.readyState === 4) {
-					if (this.status === 200) {
-						const response = JSON.parse(this.responseText);
-						allResults = allResults.concat(response.results);
-						if (response.next) {
-							fetchPage(response.next);
-						} else {
-							self.elecDataRequest = { results: allResults };
-							self.elecLoaded = true;
-							self.checkIfAllLoaded();
-						}
-					} else if (attempt > 0) {
-						setTimeout(() => fetchPage(url, attempt - 1), self.config.retryDelay);
-					}
-				}
-			};
-			request.send();
-		}
-
-		fetchPage(fullUrl);
-	},
-
-	getElecExpData: function (retries) {
-		const self = this;
-		const hash = btoa(this.config.api_key + ":");
-		if (this.config.elecExpApiUrl) {
-			const request = new XMLHttpRequest();
-			request.open("GET", this.config.elecExpApiUrl, true);
-			request.setRequestHeader("Authorization", "Basic " + hash);
-			request.onreadystatechange = function () {
-				if (this.readyState === 4 && this.status === 200) {
-					self.processElecExpData(JSON.parse(this.response));
-				} else if (retries > 0) {
-					setTimeout(() => self.getElecExpData(retries - 1), self.config.retryDelay);
-				}
-			};
-			request.send();
-		}
-	},
-
-	getGasData: function (retries) {
-		const self = this;
-		const hash = btoa(this.config.api_key + ":");
-		if (this.config.gasApiUrl) {
-			const request = new XMLHttpRequest();
-			request.open("GET", this.config.gasApiUrl, true);
-			request.setRequestHeader("Authorization", "Basic " + hash);
-			request.onreadystatechange = function () {
-				if (this.readyState === 4 && this.status === 200) {
-					self.processGasData(JSON.parse(this.response));
-				} else if (retries > 0) {
-					setTimeout(() => self.getGasData(retries - 1), self.config.retryDelay);
-				}
-			};
-			request.send();
-		}
-	},
-
-	getDom: function () {
-		const wrapper = document.createElement("div");
-		if (!this.config.api_key) {
-			wrapper.innerHTML = "API key missing.";
-			return wrapper;
-		}
-
-		const table = document.createElement("table");
-		table.className = "small";
-
-		const header = document.createElement("tr");
-		header.innerHTML = "<td></td><td>Electricity</td><td>Export</td><td>Gas</td>";
-		table.appendChild(header);
-
-		const days = this.config.displayDays;
-		let dateCursor = new Date();
-
-		for (let d = 0; d < days; d++) {
-			const row = document.createElement("tr");
-			const day = dateCursor.getDate();
-			const month = dateCursor.getMonth();
-			const year = dateCursor.getFullYear();
-			const dayName = dateCursor.toLocaleDateString(undefined, { weekday: 'short' });
-			row.innerHTML = `<td>${dayName} ${dateCursor.toLocaleDateString()}</td>`;
-
-			// Electricity
-			let cheap = 0, normal = 0, total = 0;
-			if (this.elecDataRequest?.results) {
-				this.elecDataRequest.results.forEach(entry => {
-					const d = new Date(entry.interval_start);
-					if (d.getDate() === day && d.getMonth() === month && d.getFullYear() === year) {
-						const kwh = entry.consumption;
-						total += kwh;
-						if (this._isInCheapPeriod(d)) cheap += kwh;
-						else normal += kwh;
-					}
-				});
-			}
-			let cost = "&pound;" + this.config.elecCostSC.toFixed(2);
-			if (total > 0) {
-				cost = cheap * this.config.cheapElecRate + normal * this.config.elecCostKWH + this.config.elecCostSC;
-				cost = "&pound;" + cost.toFixed(2);
-			}
-			let elecColor = "color:white";
-			if (total >= this.config.elecMedium) elecColor = "color:orange";
-			if (total >= this.config.elecHigh) elecColor = "color:red";
-			row.innerHTML += `<td style=\"text-align:right\"><span style=\"${elecColor}\">${total.toFixed(this.config.decimalPlaces)} kWh ${cost}</span></td>`;
-
-			// Export
-			let totalExp = 0;
-			if (this.elecExpDataRequest?.results) {
-				this.elecExpDataRequest.results.forEach(entry => {
-					const d = new Date(entry.interval_start);
-					if (d.getDate() === day && d.getMonth() === month && d.getFullYear() === year) {
-						totalExp += entry.consumption;
-					}
-				});
-			}
-			let expColor = "color:white";
-			if (totalExp >= this.config.elecExpMedium) expColor = "color:orange";
-			if (totalExp >= this.config.elecExpHigh) expColor = "color:green";
-			const exportCost = totalExp * this.config.elecExpCostKWH + this.config.elecExpCostSC;
-			const exportVal = `<span style=\"${expColor}\">${totalExp.toFixed(this.config.decimalPlaces)} kWh &pound;${exportCost.toFixed(2)}</span>`;
-			row.innerHTML += `<td style=\"text-align:right\">${exportVal}</td>`;
-
-			// Gas
-			let totalGasKWh = 0;
-			if (this.gasDataRequest?.results) {
-				this.gasDataRequest.results.forEach(entry => {
-					const d = new Date(entry.interval_start);
-					if (d.getDate() === day && d.getMonth() === month && d.getFullYear() === year) {
-						const m3 = entry.consumption;
-						const kWh = m3 * 1.02264 * 39.2 / 3.6;
-						totalGasKWh += kWh;
-					}
-				});
-			}
-			let gasColor = "color:white";
-			if (totalGasKWh >= this.config.gasMedium) gasColor = "color:orange";
-			if (totalGasKWh >= this.config.gasHigh) gasColor = "color:red";
-			const gasCost = (totalGasKWh * this.config.gasCostKWH + this.config.gasCostSC) * (1 + this.config.vatRate);
-			const gasVal = `<span style=\"${gasColor}\">${totalGasKWh.toFixed(this.config.decimalPlaces)} kWh &pound;${gasCost.toFixed(2)}</span>`;
-			row.innerHTML += `<td style=\"text-align:right\">${gasVal}</td>`;
-
-			table.appendChild(row);
-			dateCursor.setDate(dateCursor.getDate() - 1);
-		}
-
-		wrapper.appendChild(table);
-		return wrapper;
-	},
-
-	getHeader() {
-		if (this.config.showUpdateTime) return this.data.header + " (" + new Date().toLocaleTimeString() + ")";
-		return this.data.header;
-	},
-
-	_isInCheapPeriod(dateObj) {
-		const mins = dateObj.getHours() * 60 + dateObj.getMinutes();
-		const [startH, startM] = this.config.cheapStartTime.split(":").map(Number);
-		const [endH, endM] = this.config.cheapEndTime.split(":").map(Number);
-		const start = startH * 60 + startM;
-		const end = endH * 60 + endM;
-		if (start < end) return mins >= start && mins < end;
-		else return mins >= start || mins < end;
-	},
-
-	processElecData(data) {
-		this.elecDataRequest = data;
-		this.elecLoaded = true;
-		this.checkIfAllLoaded();
-	},
-
-	processElecExpData(data) {
-		this.elecExpDataRequest = data;
-		this.elecExpLoaded = true;
-		this.checkIfAllLoaded();
-	},
-
-	processGasData(data) {
-		this.gasDataRequest = data;
-		this.gasLoaded = true;
-		this.checkIfAllLoaded();
-	}
+ getStyles() {
+   return ["MMM-OctoGo.css"];
+ },
+ start() {
+   this.snapshot = null;
+   this.sendSocketNotification("OCTOGO_SUBSCRIBE", {identifier: this.identifier});
+ },
+ notificationReceived(notification) {
+   if (notification === "DOM_OBJECTS_CREATED") this.sendSocketNotification("OCTOGO_SUBSCRIBE", {identifier: this.identifier});
+ },
+ socketNotificationReceived(notification, payload) {
+   if (notification !== "OCTOGO_DATA" || payload.identifier !== this.identifier) return;
+   this.snapshot = payload;
+   this.updateDom(this.config.animationSpeed);
+ },
+ getHeader() {
+   const stamp = this.snapshot?.lastSuccess;
+   return this.data.header + (this.config.showUpdateTime ? ` (${stamp ? new Date(stamp).toLocaleTimeString("en-GB", {timeZone:"Europe/London"}) : "waiting"})` : "");
+ },
+ getDom() {
+   const wrapper = document.createElement("div");
+   const table = document.createElement("table");
+   table.className = "octogo-table";
+   const header = table.insertRow();
+   for (const label of ["", "Electricity", "Export", "Gas"]) header.insertCell().textContent = label;
+   const c = this.config;
+   const dateKey = date => new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/London", year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
+   const today = dateKey(new Date());
+   const cursor = new Date(today + "T12:00:00Z");
+   const channels = ["electricity", "export", "gas"];
+   for (let i=0; i<c.displayDays; i++) {
+     const row = table.insertRow();
+     const key = dateKey(cursor);
+     row.insertCell().textContent = cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London",weekday:"short"}) + " " + cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London"});
+     for (const channel of channels) {
+       const cell = row.insertCell(); cell.style.textAlign = "right";
+       const state = this.snapshot?.channels?.[channel];
+       const entries = state?.results?.filter(e => dateKey(new Date(e.interval_start)) === key) || [];
+       if (!entries.length && (i !== 0 || !state || state.disabled || state.error)) { cell.textContent = "—"; cell.style.color = "#888"; continue; }
+       let total = 0, cost = 0, medium, high, highColor = "red";
+       if (channel === "electricity") {
+         medium=c.elecMedium; high=c.elecHigh; cost=Number(c.elecCostSC);
+         for (const e of entries) { const k=Number(e.consumption); total+=k; cost+=k*(this._isInCheapPeriod(new Date(e.interval_start)) ? c.cheapElecRate : c.elecCostKWH); }
+       } else if (channel === "export") {
+         medium=c.elecExpMedium; high=c.elecExpHigh; highColor="green";
+         total=entries.reduce((a,e)=>a+Number(e.consumption),0); cost=total*c.elecExpCostKWH+Number(c.elecExpCostSC);
+       } else {
+         medium=c.gasMedium; high=c.gasHigh;
+         total=entries.reduce((a,e)=>a+Number(e.consumption),0)*(c.gasConsumptionUnit === "kWh" ? 1 : 1.02264*c.gasCalorificValue/3.6);
+         cost=(total*c.gasCostKWH+Number(c.gasCostSC))*(1+Number(c.vatRate));
+       }
+       const displayedCost = Number(cost.toFixed(2));
+       cell.style.color=!entries.length?"#aaa":displayedCost>=high?highColor:displayedCost>=medium?"orange":"white";
+       cell.textContent=`${total.toFixed(c.decimalPlaces)} kWh £${cost.toFixed(2)}${state?.error ? " *" : ""}`;
+     }
+     cursor.setUTCDate(cursor.getUTCDate()-1);
+   }
+   wrapper.appendChild(table);
+   if (!this.snapshot || Object.values(this.snapshot.channels).some(s=>s.error)) {
+     const note=document.createElement("div"); note.className="xsmall dimmed";
+     note.textContent=!this.snapshot?"Loading energy data…":"* Last available readings; update failed (see PM2 logs).";
+     wrapper.appendChild(note);
+   }
+   return wrapper;
+ },
+ _isInCheapPeriod(date) {
+   const parts = new Intl.DateTimeFormat("en-GB", {timeZone:"Europe/London",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date).split(":").map(Number);
+   const mins=parts[0]*60+parts[1];
+   const parse=s=>{const [h,m]=s.split(":").map(Number);return h*60+m;};
+   const start=parse(this.config.cheapStartTime), end=parse(this.config.cheapEndTime);
+   return start<end?mins>=start&&mins<end:start>end&&(mins>=start||mins<end);
+ }
 });

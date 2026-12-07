@@ -51,16 +51,6 @@ let config = {
 		},
 */
 
-/*		{
-    			module: "MMM-Wallpaper",
-    			position: "fullscreen_below",
-    			config: { 
-      				source: "apod",
-      				slideInterval: 30 * 1000,
-				nasaApiKey: "Dt0FvDgQFoaoh86uuBRvvMEOGnMgA3Ea41JeRUss",
-  			}
-		},
-*/
 		{
     			module: "MMM-PiTemp",
     			position: "bottom_bar",
@@ -87,10 +77,11 @@ let config = {
 		{
 			module: "alert",
 		},
-		{
+/*		{
 			module: "updatenotification",
 			position: "top_bar"
 		},
+*/
 		{
 			module: "clock",
 			position: "top_left",
@@ -120,10 +111,10 @@ let config = {
 		{
     			module: "MMM-MortgageCountdown",
     			position: "top_right",  // Choose your preferred position
-                        header: "Mortgage Process",
+                        header: "Mortgage Progress",
     			config: {
         			lastPaymentDate: "2033-01-01",  // Your last mortgage payment date
-        			nextSwitchDate: "2027-01-01",    // Set your next switch date
+        			nextSwitchDate: "2029-01-01",    // Set your next switch date
 				originalCompletionDate: "2038-08-30", // Original mortgage completion date
     			}
 		},
@@ -135,13 +126,50 @@ let config = {
                         config: {
 				//header: "Trip Countdown",
         			trips: [
-					{ destination: "Amsterdam", date: "2025-10-27" },
-					{ destination: "Agadir - Valeria Jardins", date: "2026-02-13" },
-					{ destination: "Lake District", date: "2027-02-16" },
+					{ destination: "Arcanus Hotel Sorgun", date: "2027-03-27" },
+					{ destination: "Lake District", date: "2027-07-24" },
         			]
     			}
 		},
+/*
+                {
+                    module: "MMM-HackspaceInOut",
+                    position: "top_center",
+                    header: "Doncaster Hackspace - Who's in?",
+                    config: {
+                        
+                        apiUrl: "https://www.doncasterhackspace.org.uk/api/present.php",
+                        apiKey: "8A2oLhblWJgPr9hKXCScJQSgeB2VVH",
 
+                        updateInterval: 10000,            // Milliseconds
+                        showOnlyIn: true,                 // true/false
+                        showLastSeen: true,               // true/false 
+                        updatedTimeFormat: "HH:mm:ss",
+                        timePlaceholder: "--:--:--",
+                        maxIconsPerPerson: 5,
+                        showCountInHeader: false,         // true/false
+                        showUpdatedInHeader: true,        // true/false
+                        showLegend: true,                 // true/false
+ 
+                        // role -> icon mapping (Font Awesome icon names, without "fa-")
+                        roleIcons: [
+                            // Leadership Positions.
+                            { role: "Chairman",     icon: "crown",                color: "Gold",    prefix: "fas" },
+                            { role: "Treasurer",    icon: "sterling-sign",        color: "Gold",    prefix: "fas" },
+                            { role: "Secretary",    icon: "pen-to-square",        color: "Gold",    prefix: "fas" },
+
+                            // Badges of Honour.
+                            { role: "First Aider",  icon: "hand-holding-medical", color: "Green",   prefix: "fas" },
+                            { role: "Safeguarder",  icon: "shield-heart",         color: "HotPink", prefix: "fas" },
+                            { role: "Keyholder",    icon: "key",                  color: "Blue",  prefix: "fas" },
+                            { role: "Founding Member", icon: "star",              color: "Gold",    prefix: "fas" }
+                        ],
+
+                        // Optional consistent order of icons
+                        //iconOrder: ["Chair", "Treasurer", "Secretary", "Safeguarder", "First Aider", "Keyholder", "Founding Member"],
+                    }
+                },
+*/
 		{
 			module: 'MMM-OctoGo',
 			position: 'top_center',
@@ -157,22 +185,22 @@ let config = {
 
                                 cheapStartTime: "00:30",
                                 cheapEndTime: "05:30",
-                                cheapElecRate: 0.085,
+                                cheapElecRate: 0.0905,
 
 				elecMedium: 7.42,
-				elecHigh: 11.119,
-				elecCostKWH: 0.2698,
-				elecCostSC: 0.5492,
+				elecHigh: 11,
+				elecCostKWH: 0.3016,
+				elecCostSC: 0.6042,
 
-				elecExpMedium: 3.661,
-				elecExpHigh: 6,
-				elecExpCostKWH: 0.15,
+				elecExpMedium: 4.0,
+				elecExpHigh: 7,
+				elecExpCostKWH: 0.12,
 				elecExpCostSC: 0,
 
-				gasMedium: 32.27,
-				gasHigh: 49.91,
-				gasCostKWH: 0.0601,
-				gasCostSC: 0.2893,
+				gasMedium: 33.0,
+				gasHigh: 50.0,
+				gasCostKWH: 0.0738,
+				gasCostSC: 0.2898,
 
 				decimalPlaces: 2,
 				showUpdateTime: true,
@@ -181,6 +209,7 @@ let config = {
 				animationSpeed: 2000,
 			}
 		},
+
 		{
 			module: "calendar",
 			header: "Richard",
@@ -217,6 +246,7 @@ let config = {
 					{keyword: 'Holiday', symbol: 'plane', color: 'Yellow'},
 					{keyword: 'Laser', symbol: 'eraser', color: 'Red'},
 					{keyword: 'Makerspace', symbol: 'screwdriver-wrench', color: 'Yellow'},
+                                        {keyword: 'Mortgage', symbol: 'house', color: 'Red'},
 					{keyword: 'Packed Lunch', symbol: 'bread-slice', color: 'Red'},
 					{keyword: 'Pay', symbol: 'sterling-sign', color: 'Green'},
 					{keyword: 'Parents Evening', symbol: 'hands-holding-child', color: 'Red'},
@@ -225,6 +255,7 @@ let config = {
 					{keyword: 'School Meeting', symbol: 'exclamation', color: 'Red'},
 					{keyword: 'School Dinners', symbol: 'burger', color: 'Red'},
 					{keyword: 'V22ARP', symbol: 'car-side', color: 'Blue'},
+                                        {keyword: 'War', symbol: 'person-rifle', color: 'Red'},
 				],
 			}
 		},
@@ -264,6 +295,7 @@ let config = {
 					{keyword: 'Holiday', symbol: 'plane', color: 'Yellow'},
 					{keyword: 'La Fiesta', symbol: 'martini-glass-citrus', color: 'Green'},
                                         {keyword: 'Makerspace', symbol: 'screwdriver-wrench', color: 'Yellow'},
+                                        {keyword: 'Mortgage', symbol: 'house', color: 'Red'},
 					{keyword: 'Packed Lunch', symbol: 'bread-slice', color: 'Red'},
 					{keyword: 'Pay', symbol: 'sterling-sign', color: 'Green'},
 					{keyword: 'Parents Evening', symbol: 'hands-holding-child', color: 'Red'},
@@ -272,6 +304,7 @@ let config = {
 					{keyword: 'School Meeting', symbol: 'exclamation', color: 'Red'},
 					{keyword: 'University', symbol: 'graduation-cap', color: 'Yellow'},
 					{keyword: 'Work', symbol: 'user-nurse', color: 'Green'},
+                                        {keyword: 'War', symbol: 'person-rifle', color: 'Red'},
 				],
 			}
 		},
@@ -320,7 +353,8 @@ let config = {
 					{keyword: 'Turkey', symbol: 'drumstick-bite', color: 'Green'},
 					{keyword: 'Toad', symbol: 'frog', color: 'Green'},
 					{keyword: 'Vegan', symbol: 'leaf', color: 'Green'},
-					{keyword: 'Walking', symbol: 'person-hiking', color: 'Red'},									],
+					{keyword: 'Walking', symbol: 'person-hiking', color: 'Red'},
+                                        {keyword: 'War', symbol: 'person-rifle', color: 'Red'},									],
 			}
 		}
 	]
