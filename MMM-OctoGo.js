@@ -76,7 +76,7 @@ Module.register("MMM-OctoGo", {
        const cell = row.insertCell(); cell.style.textAlign = "right";
        const state = this.snapshot?.channels?.[channel];
        const entries = state?.results?.filter(e => dateKey(new Date(e.interval_start)) === key) || [];
-       if (!entries.length && (i !== 0 || !state || state.disabled || state.error)) { cell.textContent = "—"; cell.style.color = "#888"; continue; }
+       if (!entries.length && (!state || state.disabled || state.error)) { cell.textContent = "—"; cell.style.color = "#888"; continue; }
        let total = 0, cost = 0, medium, high, highColor = "red";
        if (channel === "electricity") {
          medium=c.elecMedium; high=c.elecHigh; cost=Number(c.elecCostSC);
