@@ -1,4 +1,10 @@
 # Changelog
+ 
+## [1.2.1] - 2026-12-12
+
+### Changed
+- Reduced Electricity, Export and Gas headings from 18px to 14px.
+- Corrected rounding overflow when scaling the table to narrow widths.
 
 ## [1.2.0] - 2026-12-12
 

@@ -20,7 +20,11 @@
     font-size: 17px;
 }
 .MMM-OctoGo .octogo-table .octogo-group { padding-left: 12px; }
-.MMM-OctoGo .octogo-table tr:first-child td { text-align: center; }
+.MMM-OctoGo .octogo-table tr:first-child td {
+    text-align: center;
+    font-size: 14px;
+    font-weight: 300;
+}
 .MMM-OctoGo .octogo-table .octogo-unit {
     font-size: 12px;
     color: #999;

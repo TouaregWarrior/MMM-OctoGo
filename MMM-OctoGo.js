@@ -137,7 +137,14 @@ Module.register("MMM-OctoGo", {
        if (!wrapper.clientWidth) return;
        table.style.zoom = "1";
        const ratio = wrapper.clientWidth / table.getBoundingClientRect().width;
-       if (ratio < 1) table.style.zoom = String(ratio);
+       if (ratio < 1) {
+         table.style.zoom = String(ratio);
+         for (let i = 0; i < 3; i++) {
+           const actual = table.getBoundingClientRect().width;
+           if (actual <= wrapper.clientWidth + 0.5) break;
+           table.style.zoom = String(Number(table.style.zoom) * wrapper.clientWidth / actual * 0.99);
+         }
+       }
      };
      this.fitObserver = new ResizeObserver(fit);
      this.fitObserver.observe(wrapper);
