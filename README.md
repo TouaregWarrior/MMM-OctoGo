@@ -1,12 +1,14 @@
 # MMM-OctoGo
 
-A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module modifed by TouaregWarrior from the original Chris Thomas (christopherpthomas)'s Octopus Energy module. This version displays daily electricity import, solar export and gas usage and costs for Octopus Energy customers, including the Octopus Go overnight cheap-rate window.
+A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module modified by TouaregWarrior from the original Chris Thomas (christopherpthomas)'s Octopus Energy module. This version displays daily electricity import, solar export and gas usage and costs for Octopus Energy customers, including the Octopus Go overnight cheap-rate window.
 
 ## Example
 
 ![Screenshot](MMM-OctoGo.png)
 
 ## Features
+
+- Compact weekday rows with separately aligned readings and prices and small grey kWh labels.
 
 - Daily electricity usage and estimated costs, including standing charges.
 - Configurable overnight cheap-rate window and standard electricity rate.
@@ -54,13 +56,15 @@ Add the following configuration block to the modules array in `config/config.js`
 {
   module: 'MMM-OctoGo',
   position: 'bottom_right',
-  header: '<img src="modules/MMM-OctoGo/public/octobw.jpg" style="width:20px;vertical-align:bottom;"/> Octopus Energy',
+  header: 'Octopus Energy',
   config: {
     elecApiUrl: 'https://api.octopus.energy/v1/electricity-meter-points/[ELECTRIC-MPAN]/meters/[METER_SERIAL]/consumption/',
     elecExpApiUrl: 'https://api.octopus.energy/v1/electricity-meter-points/[EXPORT-MPAN]/meters/[EXPORT-SERIAL]/consumption/?group_by=day',
     gasApiUrl: 'https://api.octopus.energy/v1/gas-meter-points/[GAS-MPRN]/meters/[GAS-SERIAL]/consumption/?group_by=day',
     api_key: '[YOUR-API-KEY]',
     displayDays: 7,
+    showDate: false,
+    width: "450px",
 
     vatRate: 0.05,
 
@@ -89,15 +93,17 @@ Add the following configuration block to the modules array in `config/config.js`
 
 ## Configuration Options
 
-Rates and standing charges are expressed in pounds (£), not pence. Medium and high thresholds represent daily monetary costs, not kWh. The values below are documented defaults from the previous README; API credential defaults and the header default are not confirmed. The header is a MagicMirror module-level setting, outside `config`.
+Rates and standing charges are expressed in pounds (£), not pence. Medium and high thresholds represent daily monetary costs, not kWh. The header is a MagicMirror module-level setting, outside `config`.
 
 | **Option** | **Default** | **Description** |
 | --- | --- | --- |
-| `elecApiUrl` | Not verified | Electricity import consumption endpoint. |
-| `elecExpApiUrl` | Not verified | Electricity export consumption endpoint; use the export MPAN and meter serial. |
-| `gasApiUrl` | Not verified | Gas consumption endpoint. |
-| `api_key` | Not verified | Personal Octopus Energy API key. |
-| `header` | Not verified | other graphics available in the `public` directory, or just remove it |
+| `elecApiUrl` | Empty string | Electricity import consumption endpoint. |
+| `elecExpApiUrl` | Empty string | Electricity export consumption endpoint; use the export MPAN and meter serial. |
+| `gasApiUrl` | Empty string | Gas consumption endpoint. |
+| `api_key` | Empty string | Personal Octopus Energy API key. |
+| `header` | Unset | Set the module title, e.g. Octopus Energy. |
+| `width` | `"450px"` | Width of the header and readings. Accepts a pixel string or number, e.g. `"420px"` or `420`. The table scales down to fit a narrower column. |
+| `showDate` | `false` | Show dates alongside weekdays. Useful for more than seven days. |
 | `displayDays` | `7` | The number of days of historical energy usage to display |
 | `vatRate` | `0.05` | Government fuel VAT rate |
 | `cheapStartTime` | ` "00:30"` | Cheap Electric rate start time |
@@ -136,10 +142,18 @@ The module uses the [Octopus Energy customer API](https://developer.octopus.ener
 
 This independent module is unofficial and is not affiliated with or endorsed by Octopus Energy. It is supplied as-is, without warranties expressed or implied.
 
-## Support Development
+## Support
 
 If you find this module useful, please consider buying me a coffee to support its continued development.
 
 All my MagicMirror modules are developed and maintained in my spare time. Your support is greatly appreciated.
 
 [![Buy Me a Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/touaregwarrior)
+
+## License
+
+[MIT](LICENSE)
+
+## Changelog
+
+[Release history](CHANGELOG.md)

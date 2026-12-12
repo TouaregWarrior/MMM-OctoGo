@@ -1,7 +1,7 @@
 /* MagicMirror
  * Module: MMM-OctoGo
  *
- * Modified for Octopus Go Tariff by Richard Pettigrew
+ * Modified for Octopus Go Tariff by TouaregWarrior
  * Based on MMM-OctoMon by Chris Thomas
  * MIT Licensed.
  */
@@ -14,6 +14,8 @@ Module.register("MMM-OctoGo", {
 		api_key: "",
 		updateInterval: 60000 * 60,
 		displayDays: 7,
+		showDate: false,
+		width: "450px",
 		elecMedium: 1.50,
 		elecHigh: 3.00,
 		elecCostKWH: 0.2698,
@@ -62,7 +64,13 @@ Module.register("MMM-OctoGo", {
    const table = document.createElement("table");
    table.className = "octogo-table";
    const header = table.insertRow();
-   for (const label of ["", "Electricity", "Export", "Gas"]) header.insertCell().textContent = label;
+   header.insertCell();
+   for (const label of ["Electricity", "Export", "Gas"]) {
+     const heading = header.insertCell();
+     heading.colSpan = 2;
+     heading.className = "octogo-group";
+     heading.textContent = label;
+   }
    const c = this.config;
    const dateKey = date => new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/London", year:"numeric",month:"2-digit",day:"2-digit"}).format(date);
    const today = dateKey(new Date());
@@ -71,12 +79,13 @@ Module.register("MMM-OctoGo", {
    for (let i=0; i<c.displayDays; i++) {
      const row = table.insertRow();
      const key = dateKey(cursor);
-     row.insertCell().textContent = cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London",weekday:"short"}) + " " + cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London"});
+     row.insertCell().textContent = cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London",weekday:"short"}) +
+       (c.showDate ? " " + cursor.toLocaleDateString("en-GB", {timeZone:"Europe/London"}) : "");
      for (const channel of channels) {
-       const cell = row.insertCell(); cell.style.textAlign = "right";
+       const cell = row.insertCell(); cell.className = "octogo-group";
        const state = this.snapshot?.channels?.[channel];
        const entries = state?.results?.filter(e => dateKey(new Date(e.interval_start)) === key) || [];
-       if (!entries.length && (!state || state.disabled || state.error)) { cell.textContent = "—"; cell.style.color = "#888"; continue; }
+       if (!entries.length && (!state || state.disabled || state.error)) { cell.colSpan = 2; cell.textContent = "—"; cell.style.color = "#888"; continue; }
        let total = 0, cost = 0, medium, high, highColor = "red";
        if (channel === "electricity") {
          medium=c.elecMedium; high=c.elecHigh; cost=Number(c.elecCostSC);
@@ -91,11 +100,49 @@ Module.register("MMM-OctoGo", {
        }
        const displayedCost = Number(cost.toFixed(2));
        cell.style.color=!entries.length?"#aaa":displayedCost>=high?highColor:displayedCost>=medium?"orange":"white";
-       cell.textContent=`${total.toFixed(c.decimalPlaces)} kWh £${cost.toFixed(2)}${state?.error ? " *" : ""}`;
+       cell.textContent = total.toFixed(c.decimalPlaces);
+       const unit = document.createElement("span");
+       unit.className = "octogo-unit";
+       unit.textContent = "kWh";
+       cell.appendChild(unit);
+       const price = row.insertCell();
+       price.style.color = cell.style.color;
+       price.textContent = `£${cost.toFixed(2)}`;
+       if (state.error) cell.prepend("* ");
+
      }
      cursor.setUTCDate(cursor.getUTCDate()-1);
    }
+   // The MagicMirror header sits outside the content wrapper.
+   const rawWidth = String(c.width ?? "").trim();
+   const width = /^\d+(?:\.\d+)?(?:px)?$/i.test(rawWidth) && parseFloat(rawWidth) > 0
+     ? parseFloat(rawWidth) + "px" : "450px";
+   const root = document.getElementById(this.identifier);
+   if (root) {
+     root.style.width = width;
+     root.style.maxWidth = "100%";
+   }
+   wrapper.className = "octogo-content";
+   wrapper.style.width = width;
    wrapper.appendChild(table);
+
+   // Fit unusually wide readings or small columns without changing other modules.
+   this.fitObserver?.disconnect();
+   if (typeof ResizeObserver !== "undefined") {
+     const fit = () => {
+       if (!root) {
+         const host = wrapper.closest(".MMM-OctoGo");
+         if (host) Object.assign(host.style, {width, maxWidth: "100%"});
+       }
+       if (!wrapper.clientWidth) return;
+       table.style.zoom = "1";
+       const ratio = wrapper.clientWidth / table.getBoundingClientRect().width;
+       if (ratio < 1) table.style.zoom = String(ratio);
+     };
+     this.fitObserver = new ResizeObserver(fit);
+     this.fitObserver.observe(wrapper);
+     document.fonts?.ready.then(fit);
+   }
    if (!this.snapshot || Object.values(this.snapshot.channels).some(s=>s.error)) {
      const note=document.createElement("div"); note.className="xsmall dimmed";
      note.textContent=!this.snapshot?"Loading energy data…":"* Last available readings; update failed (see PM2 logs).";

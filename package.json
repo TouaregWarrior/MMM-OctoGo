@@ -1,7 +1,7 @@
 {
   "name": "mmm-octogo",
-  "version": "1.0.0",
-  "description": "Displays Octopus Energy electricity and gas usage and costs on MagicMirror².",
+  "version": "1.2.0",
+  "description": "Displays Octopus Energy electricity, electricity export, gas usage and costs on MagicMirror².",
   "keywords": [
     "octopus-energy",
     "energy",
@@ -24,5 +24,6 @@
   "dependencies": {
     "request": "^2.78.0"
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "author": "TouaregWarrior"
 }
