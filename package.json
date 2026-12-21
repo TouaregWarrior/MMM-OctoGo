@@ -1,7 +1,7 @@
 {
   "name": "mmm-octogo",
-  "version": "1.2.1",
-  "description": "Displays Octopus Energy electricity and gas usage and costs on MagicMirror².",
+  "version": "1.2.2",
+  "description": "Displays Octopus Energy electricity and gas usage and costs on MagicMirror\u00b2.",
   "keywords": [
     "octopus-energy",
     "energy",
@@ -19,11 +19,11 @@
   },
   "main": "MMM-OctoGo.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
-  "dependencies": {
-    "request": "^2.78.0"
-  },
-  "devDependencies": {},
-  "author": "TouaregWarrior"
+  "author": "TouaregWarrior",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  }
 }

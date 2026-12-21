@@ -1,4 +1,12 @@
 # Changelog
+
+## [1.2.2] - 2026-12-21
+
+### Changed
+- Removed redundant cost initialisation and unused request dependency.
+- Declared CommonJS and switched Dependabot to weekly checks.
+- Corrected README defaults and added offline tariff regression tests.
+
  
 ## [1.2.1] - 2026-12-12
 

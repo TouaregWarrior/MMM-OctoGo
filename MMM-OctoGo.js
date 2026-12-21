@@ -86,7 +86,7 @@ Module.register("MMM-OctoGo", {
        const state = this.snapshot?.channels?.[channel];
        const entries = state?.results?.filter(e => dateKey(new Date(e.interval_start)) === key) || [];
        if (!entries.length && (!state || state.disabled || state.error)) { cell.colSpan = 2; cell.textContent = "—"; cell.style.color = "#888"; continue; }
-       let total = 0, cost = 0, medium, high, highColor = "red";
+       let total = 0, cost, medium, high, highColor = "red";
        if (channel === "electricity") {
          medium=c.elecMedium; high=c.elecHigh; cost=Number(c.elecCostSC);
          for (const e of entries) { const k=Number(e.consumption); total+=k; cost+=k*(this._isInCheapPeriod(new Date(e.interval_start)) ? c.cheapElecRate : c.elecCostKWH); }

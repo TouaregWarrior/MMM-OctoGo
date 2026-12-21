@@ -1,6 +1,6 @@
 # MMM-OctoGo
 
-A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module modified by TouaregWarrior from the original Chris Thomas (christopherpthomas)'s Octopus Energy module. This version displays daily electricity import, solar export and gas usage and costs for Octopus Energy customers, including the Octopus Go overnight cheap-rate window.
+A [MagicMirror²](https://magicmirror.builders/) module modified by TouaregWarrior from the original Chris Thomas (christopherpthomas)'s Octopus Energy module. This version displays daily electricity import, solar export and gas usage and costs for Octopus Energy customers, including the Octopus Go overnight cheap-rate window.
 
 ## Example
 
@@ -20,6 +20,7 @@ A [MagicMirror²](https://github.com/MagicMirrorOrg/MagicMirror) module modified
 ## Requirements
 
 - MagicMirror².
+- Node.js 20 or newer. No external npm dependencies.
 - An Octopus Energy electricity and/or gas account and compatible smart metering.
 - Personal Octopus Energy API credentials and relevant meter identifiers.
 - Internet access.
@@ -42,7 +43,7 @@ cd ~/MagicMirror/modules/MMM-OctoGo
 git pull
 ```
 
-Restart MagicMirror².
+Restart MagicMirror² (if using PM2, run `pm2 restart MagicMirror`).
 
 ## Configuration
 
@@ -108,21 +109,36 @@ Rates and standing charges are expressed in pounds (£), not pence. Medium and h
 | `vatRate` | `0.05` | Government fuel VAT rate |
 | `cheapStartTime` | ` "00:30"` | Cheap Electric rate start time |
 | `cheapEndTime` | ` "05:30"` |  Cheap Electric rate end time  |
-| `cheapElecRate` | ` 0.0850` | Cost per kWh in pounds |
-| `elecMedium` | `1.00` | Amount in £ and pence over this amount will be displayed in Orange |
-| `elecHigh` | `2.00` | Amount in £ and pence over this amount will be displayed in Red |
-| `elecCostKWH` | `0.1372` | cost per kWh in pounds, or zero to hide display |
-| `elecCostSC` | `0.25` | daily standing charge in pounds |
-| `gasMedium` | `1.00` | Amount in £ and pence over this amount will be displayed in Orange |
-| `gasHigh` | `2.00` | Amount in £ and pence over this amount will be displayed in Red |
-| `gasCostKWH` | `0.0331` | cost per kWh in pounds, or zero to hide display |
-| `gasCostSC` | `0.168` | daily standing charge in pounds |
-| `decimalPlaces` | `1` | round all kWh values to this number of decimal places |
+| `cheapElecRate` | `0.08` | Cost per kWh in pounds |
+| `elecMedium` | `1.50` | Amount in £ and pence over this amount will be displayed in Orange |
+| `elecHigh` | `3.00` | Amount in £ and pence over this amount will be displayed in Red |
+| `elecCostKWH` | `0.2698` | cost per kWh in pounds |
+| `elecCostSC` | `0.5492` | daily standing charge in pounds |
+| `gasMedium` | `1.50` | Amount in £ and pence over this amount will be displayed in Orange |
+| `gasHigh` | `3.00` | Amount in £ and pence over this amount will be displayed in Red |
+| `gasCostKWH` | `0.0608` | cost per kWh in pounds |
+| `gasCostSC` | `0.2949` | daily standing charge in pounds |
+| `decimalPlaces` | `2` | round all kWh values to this number of decimal places |
 | `showUpdateTime` | `true` | true or false, to display the time the energy usage figures were last updated |
 | `updateInterval` | `60000\*60` | delay between refreshing energy usage via the API, in milliseconds (1 hour, or 60 * 60 seconds) |
 | `retryDelay` | `5000` | delay between failing to get a valid result from the API and trying again in milliseconds (5 seconds) |
 | `animationSpeed` | `2000` | fade in/out speed in milliseconds (2 seconds) |
 
+
+| `elecExpMedium` | `0.50` | Medium export earnings threshold (£). |
+| `elecExpHigh` | `1.00` | High export earnings threshold (£). |
+| `elecExpCostKWH` | `0.15` | Export earnings per kWh (£). |
+| `elecExpCostSC` | `0` | Daily export adjustment (£). |
+| `gasConsumptionUnit` | `"m3"` | Gas API reading unit; use `"kWh"` if already converted. |
+| `gasCalorificValue` | `39.2` | Calorific value used for gas volume conversion. |
+
+## Notifications
+
+No public module notifications. Internal socket messages carry subscriptions and readings.
+
+## Development
+
+Run `npm test` for offline tariff and rendering regression tests.
 
 ## Data Sources
 

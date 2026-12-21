@@ -1,6 +1,6 @@
 /* MMM-OctoGo server helper, MIT licensed. */
 const NodeHelper = require('node_helper');
-const path = require('path');
+const path = require('node:path');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const origin = 'https://api.octopus.energy';
 const fields = {electricity:'elecApiUrl', export:'elecExpApiUrl', gas:'gasApiUrl'};
