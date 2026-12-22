@@ -1,0 +1,184 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MMM-OctoGo",
+  "description": "MagicMirror² options inside the module config object.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "elecApiUrl": {
+      "type": "string",
+      "default": "",
+      "description": "Electricity import consumption endpoint. Leave empty to disable.",
+      "pattern": "^$|^https://api\\.octopus\\.energy(?::443)?/[^\\s]*$"
+    },
+    "elecExpApiUrl": {
+      "type": "string",
+      "default": "",
+      "description": "Electricity export consumption endpoint. Leave empty to disable.",
+      "pattern": "^$|^https://api\\.octopus\\.energy(?::443)?/[^\\s]*$"
+    },
+    "gasApiUrl": {
+      "type": "string",
+      "default": "",
+      "description": "Gas consumption endpoint. Leave empty to disable.",
+      "pattern": "^$|^https://api\\.octopus\\.energy(?::443)?/[^\\s]*$"
+    },
+    "api_key": {
+      "type": "string",
+      "default": "",
+      "description": "Private Octopus Energy API key. Keep credentials out of GitHub.",
+      "writeOnly": true
+    },
+    "updateInterval": {
+      "type": "integer",
+      "default": 3600000,
+      "description": "Time between refreshes in milliseconds. Minimum one minute.",
+      "minimum": 60000
+    },
+    "displayDays": {
+      "type": "integer",
+      "default": 7,
+      "description": "Days to display, including today.",
+      "minimum": 1,
+      "maximum": 90
+    },
+    "showDate": {
+      "type": "boolean",
+      "default": false,
+      "description": "Include the date alongside each weekday."
+    },
+    "width": {
+      "type": [
+        "number",
+        "string"
+      ],
+      "default": "450px",
+      "description": "Module width as a positive pixel count or a string such as 450px.",
+      "exclusiveMinimum": 0,
+      "pattern": "^(?!0+(?:\\.0+)?(?:[pP][xX])?$)[0-9]+(?:\\.[0-9]+)?(?:[pP][xX])?$"
+    },
+    "elecMedium": {
+      "type": "number",
+      "default": 1.5,
+      "description": "Electricity import medium daily threshold (£)."
+    },
+    "elecHigh": {
+      "type": "number",
+      "default": 3,
+      "description": "Electricity import high daily threshold (£)."
+    },
+    "elecCostKWH": {
+      "type": "number",
+      "default": 0.2698,
+      "description": "Electricity import unit rate (£ per kWh)."
+    },
+    "elecCostSC": {
+      "type": "number",
+      "default": 0.5492,
+      "description": "Electricity import daily standing charge (£)."
+    },
+    "elecExpMedium": {
+      "type": "number",
+      "default": 0.5,
+      "description": "Electricity export medium daily threshold (£)."
+    },
+    "elecExpHigh": {
+      "type": "number",
+      "default": 1,
+      "description": "Electricity export high daily threshold (£)."
+    },
+    "elecExpCostKWH": {
+      "type": "number",
+      "default": 0.15,
+      "description": "Electricity export unit rate (£ per kWh)."
+    },
+    "elecExpCostSC": {
+      "type": "number",
+      "default": 0,
+      "description": "Electricity export daily standing charge (£)."
+    },
+    "gasMedium": {
+      "type": "number",
+      "default": 1.5,
+      "description": "Gas medium daily threshold (£)."
+    },
+    "gasHigh": {
+      "type": "number",
+      "default": 3,
+      "description": "Gas high daily threshold (£)."
+    },
+    "gasCostKWH": {
+      "type": "number",
+      "default": 0.0608,
+      "description": "Gas unit rate (£ per kWh)."
+    },
+    "gasCostSC": {
+      "type": "number",
+      "default": 0.2949,
+      "description": "Gas daily standing charge (£)."
+    },
+    "cheapStartTime": {
+      "type": "string",
+      "default": "00:30",
+      "description": "Start of the off-peak period in UK local time (HH:mm).",
+      "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "cheapEndTime": {
+      "type": "string",
+      "default": "05:30",
+      "description": "End of the off-peak period in UK local time (HH:mm).",
+      "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "cheapElecRate": {
+      "type": "number",
+      "default": 0.08,
+      "description": "Off-peak electricity rate (£ per kWh)."
+    },
+    "decimalPlaces": {
+      "type": "integer",
+      "default": 2,
+      "description": "Decimal places for consumption. Costs always use two.",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "showUpdateTime": {
+      "type": "boolean",
+      "default": true,
+      "description": "Show the last successful update time in the header."
+    },
+    "retryDelay": {
+      "type": "integer",
+      "default": 5000,
+      "description": "Initial retry delay in milliseconds.",
+      "minimum": 1000
+    },
+    "animationSpeed": {
+      "type": "integer",
+      "default": 2000,
+      "description": "Display transition duration in milliseconds.",
+      "minimum": 0
+    },
+    "vatRate": {
+      "type": "number",
+      "default": 0.05,
+      "description": "Gas VAT fraction, e.g. 0.05 for 5%.",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "gasConsumptionUnit": {
+      "type": "string",
+      "default": "m3",
+      "description": "Unit returned by the gas meter endpoint.",
+      "enum": [
+        "m3",
+        "kWh"
+      ]
+    },
+    "gasCalorificValue": {
+      "type": "number",
+      "default": 39.2,
+      "description": "Calorific value (MJ/m³) for gas volume conversion.",
+      "exclusiveMinimum": 0
+    }
+  }
+}
